@@ -6,7 +6,6 @@ from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestRegressor
-from xgboost import XGBRegressor
 import numpy as np
 
 def calculate_metrics(y_true: pd.Series, y_pred: pd.Series) -> Dict[str, float]:
@@ -80,8 +79,12 @@ def train_random_forest(X_train: pd.DataFrame, y_train: pd.Series, n_estimators:
     rf.fit(X_train, y_train)
     return rf
 
-def train_xgboost(X_train: pd.DataFrame, y_train: pd.Series, n_estimators: int = 500, learning_rate: float = 0.05, max_depth: int = 6) -> XGBRegressor:
+def train_xgboost(X_train: pd.DataFrame, y_train: pd.Series, n_estimators: int = 500, learning_rate: float = 0.05, max_depth: int = 6) -> "XGBRegressor":
     """Trains parameter-optimized XGBoost explicitly built for CPU/GPU environments flexibly."""
+    # Imported here so the metric/split helpers stay importable where the native
+    # XGBoost library cannot be loaded (e.g. macOS without libomp).
+    from xgboost import XGBRegressor
+
     xgb = XGBRegressor(
         n_estimators=n_estimators,
         learning_rate=learning_rate,
